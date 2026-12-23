@@ -20,6 +20,7 @@ the **Edit Cloudflare Workers** template.
 ## Change it
 
 - **Jobs:** `src/data/experience.js`
+- **Own projects:** `src/data/projects.js`
 - **Skills and education:** `src/data/skills.js`
 - **Resume file:** replace `public/AnhBien_Resume.pdf`, keeping the name
 - **Order of stops and ring labels:** `src/data/stops.js`

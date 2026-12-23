@@ -1,10 +1,12 @@
 export const skills = [
-  { name: 'Development', text: 'JavaScript, TypeScript, React, Node, GraphQL, HTML, CSS, SQL, C#' },
-  { name: 'Design', text: 'User experience, user research, prototyping, problem-solving' },
+  { name: 'Front end', text: 'React, TypeScript, Redux Toolkit, accessibility, responsive design, performance' },
+  { name: 'Back end', text: 'Node, C#, SQL, PostgreSQL, Prisma' },
+  { name: 'AI', text: 'Agents, MCP servers, vector search, Claude Code' },
+  { name: 'Testing', text: 'Jest, Playwright, Selenium' },
 ];
 
 export const education = [
-  { name: 'M.S. Human-Computer Interaction', text: 'DePaul University, 2017 to 2022' },
-  { name: 'M.S. Business Information Technology', text: 'DePaul University, 2012 to 2014' },
-  { name: 'B.S. Information Technology', text: 'University of Sciences, Ho Chi Minh City, 2006 to 2011' },
+  { name: 'M.S. Human-Computer Interaction', text: 'DePaul University, 2023' },
+  { name: 'M.S. Business Information Technology', text: 'DePaul University, 2014' },
+  { name: 'B.S. Computer Science', text: 'University of Science, Ho Chi Minh City, 2012' },
 ];

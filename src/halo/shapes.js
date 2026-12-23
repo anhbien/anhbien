@@ -62,11 +62,14 @@ const portal=g=>{
   g.beginPath();g.arc(0,-.06,.07,0,TAU);g.fill();
   for(let a=0;a<12;a++){const t=a/12*TAU;line(g,[Math.cos(t)*.1,-.06+Math.sin(t)*.1],[Math.cos(t)*.145,-.06+Math.sin(t)*.145])}
 };
-const hourglass=g=>{
-  g.lineWidth=.04;line(g,[-.46,-.72],[.46,-.72]);line(g,[-.46,.72],[.46,.72]);g.lineWidth=.016;
-  [-1,1].forEach(s=>{line(g,[.42*s,-.72],[.42*s,.72]);g.beginPath();g.moveTo(.34*s,-.7);g.bezierCurveTo(.36*s,-.2,.04*s,-.14,.03*s,0);g.bezierCurveTo(.04*s,.14,.36*s,.2,.34*s,.7);g.stroke()});
-  g.beginPath();g.moveTo(-.22,-.28);g.lineTo(.22,-.28);g.quadraticCurveTo(.05,-.12,0,-.02);g.quadraticCurveTo(-.05,-.12,-.22,-.28);g.fill();
-  line(g,[0,0],[0,.5]);g.beginPath();g.moveTo(-.3,.68);g.quadraticCurveTo(-.06,.5,0,.36);g.quadraticCurveTo(.06,.5,.3,.68);g.fill();
+const leaf=(g,x,y,tx,ty,bend)=>{
+  const nx=-(ty-y)*bend,ny=(tx-x)*bend,mx=(x+tx)/2,my=(y+ty)/2;
+  g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(mx+nx,my+ny,tx,ty);g.quadraticCurveTo(mx-nx,my-ny,x,y);g.stroke();line(g,[x,y],[x+(tx-x)*.82,y+(ty-y)*.82]);
+};
+const sprout=g=>{
+  g.lineWidth=.03;g.beginPath();g.moveTo(0,.3);g.bezierCurveTo(-.05,.08,.05,-.12,0,-.36);g.stroke();
+  g.lineWidth=.02;leaf(g,0,-.34,.02,-.76,.42);leaf(g,.01,-.12,.56,-.42,.42);leaf(g,-.01,.06,-.56,-.22,.42);
+  g.lineWidth=.026;line(g,[-.42,.3],[.42,.3],[.42,.42],[-.42,.42],[-.42,.3]);line(g,[-.35,.42],[-.26,.74],[.26,.74],[.35,.42]);
 };
 const CREATURE_PIXELS=['..#.....#..','.##.....##.','.#########.','##..###..##','##.####.###','###########','.###...###.','..#######..','.#.#...#.#.','##.......##'];
 const creature=g=>CREATURE_PIXELS.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='#')g.fillRect(-.63+x*.115,-.56+y*.115,.092,.092)}));
@@ -107,7 +110,7 @@ export function buildShapes(count) {
     portrait: spread(portrait(count), count, true),
     signedPage: spread(trace(signedPage), count),
     portal: spread(trace(portal), count),
-    hourglass: spread(trace(hourglass), count),
+    sprout: spread(trace(sprout), count),
     creature: spread(trace(creature), count),
     orbits: spread(orbits(count), count),
   };
