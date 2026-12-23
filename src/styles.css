@@ -17,7 +17,8 @@ a{color:var(--bone);text-underline-offset:.25em;text-decoration-color:var(--ambe
 :focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:4px}
 main{position:relative;z-index:3;pointer-events:none}
 section{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:88px clamp(16px,5vw,72px)}
-.in{width:min(37vw,470px)}
+/* 40vw - 84px keeps text clear of the active label beside the ring */
+.in{width:min(37vw,40vw - 84px,470px)}
 .in>*{pointer-events:auto}
 h1{margin:0}
 .hero .in{width:min(44vw,640px);user-select:none;-webkit-user-select:none}

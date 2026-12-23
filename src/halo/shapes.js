@@ -71,16 +71,23 @@ const hourglass=g=>{
 const CREATURE_PIXELS=['..#.....#..','.##.....##.','.#########.','##..###..##','##.####.###','###########','.###...###.','..#######..','.#.#...#.#.','##.......##'];
 const creature=g=>CREATURE_PIXELS.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='#')g.fillRect(-.63+x*.115,-.56+y*.115,.092,.092)}));
 
+// Four identical ovals sharing one centre, turned by equal steps.
 function orbits(count) {
-  return Array.from({ length: count }, (_, i) => {
-    const k = i % 4;
+  const rings = 4;
+  const long = 0.76;
+  const short = 0.27;
+  const points = [];
+  while (points.length < count) {
     const a = Math.random() * TAU;
-    const r = 0.2 + k * 0.17 + Math.random() ** 3 * 0.05;
-    const tilt = k * 0.8;
-    const x = Math.cos(a) * r;
-    const y = Math.sin(a) * r * 0.42;
-    return [x * Math.cos(tilt) - y * Math.sin(tilt), x * Math.sin(tilt) + y * Math.cos(tilt)];
-  });
+    // Keep points in proportion to arc length, so light doesn't bunch up at the tips.
+    if (Math.random() * long > Math.hypot(long * Math.sin(a), short * Math.cos(a))) continue;
+    const glow = (Math.random() - 0.5) * 0.035;
+    const x = Math.cos(a) * (long + glow);
+    const y = Math.sin(a) * (short + glow);
+    const turn = ((points.length % rings) * Math.PI) / rings;
+    points.push([x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)]);
+  }
+  return points;
 }
 
 // Spreads exactly `count` particles over a shape, with a little jitter so it reads as light.
