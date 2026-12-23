@@ -1,73 +1,31 @@
-# Anh Bien - Portfolio Website
+# anhnbien.com
 
-This website is a portfolio piece by Anh Bien.
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Anh Bien's personal site. A glowing ring works as a dial: turn it (or scroll) to move
+through each stop while particles of light re-form into a new figure.
 
-## Available Scripts
+## Run it
 
-In the project directory, you can run:
+- `npm install`
+- `npm run dev` starts a local server
+- `npm run build` builds to `dist/`
+- `npm run preview` builds and serves it locally the way Cloudflare will
+- `npm run deploy` builds and deploys to Cloudflare Workers (settings in `wrangler.jsonc`)
 
-### `npm start`
+## Change it
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Jobs:** `src/data/experience.js`
+- **Skills and education:** `src/data/skills.js`
+- **Resume file:** replace `public/AnhBien_Resume.pdf`, keeping the name
+- **Order of stops and ring labels:** `src/data/stops.js`
+- **Figures in the ring:** `src/halo/shapes.js`. Draw one with canvas 2D, add it to `buildShapes`,
+  then use its name as a stop's `shape`
+- **Link preview image:** `public/share.jpg` (1200 x 630)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## How it works
 
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)### `npm run deploy` to deploy to gh-pages.
-
-Make sure to remove "name": "anhbien" in package.json to make sure it works with custom domain
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- `src/halo/engine.js` runs everything that moves. Scroll position decides the current stop;
+  dragging the ring just scrolls the page.
+- `src/halo/shaders.js` holds the WebGL sky, halo and particles.
+- `scripts/prerender.js` writes the page's text into the built HTML, and copies it to `404.html`
+  so unknown addresses still open the site.
+- `public/_redirects` sends the old site's pages home, and `public/_headers` sets caching.
