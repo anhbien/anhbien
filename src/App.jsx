@@ -1,4 +1,5 @@
 import Halo from './components/Halo.jsx';
+import PauseButton from './components/PauseButton.jsx';
 import TiltButton from './components/TiltButton.jsx';
 import Wordmark from './components/Wordmark.jsx';
 import { experience } from './data/experience.js';
@@ -47,6 +48,7 @@ export default function App() {
     <>
       <Halo />
       <div className="bar">
+        <PauseButton />
         <a href={RESUME}>Resume (PDF)</a>
       </div>
       <main>
