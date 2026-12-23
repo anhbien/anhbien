@@ -2,6 +2,7 @@ import Halo from './components/Halo.jsx';
 import TiltButton from './components/TiltButton.jsx';
 import Wordmark from './components/Wordmark.jsx';
 import { experience } from './data/experience.js';
+import { projects } from './data/projects.js';
 import { skills, education } from './data/skills.js';
 
 const RESUME = '/AnhBien_Resume.pdf';
@@ -53,13 +54,29 @@ export default function App() {
           <h1 aria-label="Anh Bien">
             <Wordmark />
           </h1>
-          <p>Full-stack software engineer with a front-end focus and a background in human-computer interaction.</p>
+          <p>
+            Senior software engineer in Chicago with a background in human-computer interaction. I lead front-end work at
+            Docusign and build my own AI products.
+          </p>
           <p className="how">Turn the ring or scroll to travel. Press and hold to gather the light.</p>
           <TiltButton />
         </Stop>
         {experience.map((job) => (
           <Job key={job.id} {...job} />
         ))}
+        <Stop id="projects">
+          <h2>My own work</h2>
+          <dl>
+            {projects.map(({ name, url, text }) => (
+              <div key={name}>
+                <dt>
+                  <a href={url}>{name}</a>
+                </dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Stop>
         <Stop id="craft">
           <h2>Skills and study</h2>
           <dl>
