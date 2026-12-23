@@ -16,6 +16,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   const root = document.documentElement;
   const ring = dial.querySelector('circle');
   const panels = sections.map((s) => s.firstElementChild);
+  const headings = sections.map((s) => s.querySelector('h1,h2'));
   const step = TAU / stops.length;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const abort = new AbortController();
@@ -24,17 +25,20 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   root.classList.toggle('no-webgl', !gl);
 
   // ---------- layout: ring beside the text on wide screens, above it on phones
-  let W, H, cx, cy, R, small, activeAngle, dpr;
+  let W, H, cx, cy, R, small, activeAngle, dpr, top;
+  let halfWidths = [];
   let quality = 1;
   function resize() {
     W = root.clientWidth;
     H = innerHeight;
     small = W <= 760;
-    R = small ? Math.min(W * 0.31, H * 0.19) : Math.min(W * 0.205, H * 0.34);
+    R = small ? Math.min(W * 0.26, H * 0.19) : Math.min(W * 0.205, H * 0.34);
     cx = small ? W / 2 : W * 0.7;
     cy = small ? 58 + R * 1.38 : H * 0.51;
     activeAngle = small ? Math.PI / 2 : Math.PI;
-    root.style.setProperty('--top', `${cy + R * 1.3 + 34}px`);
+    top = cy + R * 1.3 + 34; // where text rests on phones, just below the active label
+    root.style.setProperty('--top', `${top}px`);
+    measureLabels();
     dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.5) * quality;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
@@ -43,7 +47,16 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     ring.setAttribute('r', R * 1.1);
     ring.setAttribute('stroke-width', Math.max(44, R * 0.28));
   }
+  // Half of each label's text width, to keep names beside the ring on screen.
+  function measureLabels() {
+    const text = document.createRange();
+    halfWidths = labels.map((l) => {
+      text.selectNodeContents(l);
+      return text.getBoundingClientRect().width / 2;
+    });
+  }
   resize();
+  document.fonts?.ready.then(measureLabels);
   let lastW = innerWidth;
   let lastH = innerHeight;
   on(window, 'resize', () => {
@@ -154,6 +167,8 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     on(label, 'click', (e) => {
       e.preventDefault();
       goTo(i);
+      // Keyboard and screen reader users continue from the section, not the label.
+      headings[i].focus({ preventScroll: true });
     }),
   );
   on(ring, 'pointerdown', (e) => {
@@ -172,28 +187,38 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     drag = a;
   });
   const drop = () => {
-    if (drag === null) return;
+    if (drag === null) return false;
     drag = null;
     dial.classList.remove('on');
-    goTo(Math.round(journey().at));
+    return true;
   };
-  on(ring, 'pointerup', drop);
+  on(ring, 'pointerup', () => drop() && goTo(Math.round(journey())));
+  // A vertical swipe is handed to the browser as a normal scroll, so don't snap.
   on(ring, 'pointercancel', drop);
 
   // Scroll position as a fractional stop. Long sections hold still until their end is
-  // reached; `reading` says how far text has scrolled up over the ring on phones.
+  // reached.
   function journey() {
     const y = scrollY;
     let at = 0;
-    let reading = 0;
     sections.forEach((s, i) => {
       if (y < s.offsetTop - 1) return;
       const end = s.offsetTop + s.offsetHeight - H;
       const leaving = clamp((y - end) / H, 0, 1);
       at = i + (i < sections.length - 1 ? leaving : 0);
-      reading = clamp((Math.min(y, end) - s.offsetTop) / 70, 0, 1) * (1 - clamp(leaving * 3, 0, 1));
     });
-    return { at, reading };
+    return at;
+  }
+
+  // On phones, 0..1 for how much any section's text is over the ring and its labels.
+  function covered() {
+    if (!small) return 0;
+    return Math.max(
+      ...panels.map((p) => {
+        const box = p.getBoundingClientRect();
+        return Math.min(clamp((top - box.top - 1) / 16, 0, 1), clamp((box.bottom - 24) / 24, 0, 1));
+      }),
+    );
   }
 
   // ---------- frame
@@ -226,13 +251,17 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     labels.forEach((l, k) => {
       const a = activeAngle + (k - at) * step;
       const r = R * 1.2 + (small ? 22 : 34);
-      l.style.transform = `translate(${cx + Math.cos(a) * r}px,${cy + Math.sin(a) * r}px)`;
+      const edge = halfWidths[k] + 6;
+      const x = clamp(cx + Math.cos(a) * r, edge, W - edge);
+      l.style.transform = `translate(${x}px,${cy + Math.sin(a) * r}px) translate(-50%,-50%)`;
       // On wide screens the first label would sit on the wordmark, so it fades at home.
       const shown = small ? 1 - reading : k ? 1 : clamp(Math.abs(at) * 2, 0, 1);
       l.style.opacity = shown;
-      l.style.pointerEvents = shown > 0.1 ? '' : 'none';
+      // Hidden, not just transparent, so focus never lands on a label nobody can see.
+      l.style.visibility = shown > 0.1 ? '' : 'hidden';
     });
-    panels.forEach((p, k) => (p.style.opacity = clamp(1.15 - Math.abs(at - k) * 2.4, 0, 1)));
+    // Beside the ring, text cross-fades. On phones it stays solid and the ring dims instead.
+    panels.forEach((p, k) => (p.style.opacity = small ? 1 : clamp(1.15 - Math.abs(at - k) * 2.4, 0, 1)));
   }
 
   function moveParticles(dt) {
@@ -320,7 +349,8 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     last = ms;
     time += dt / 60;
 
-    const { at, reading } = journey();
+    const at = journey();
+    const reading = covered();
     if (Math.round(at) !== current) arrive(Math.round(at));
     placeText(at, reading);
     if (!gl || gl.isContextLost()) return;
@@ -339,7 +369,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     const toward = idle || px === AWAY ? Math.atan2(tilt[1], tilt[0]) : Math.atan2(py, px);
     angle += wrap(toward - angle) * 0.07 * dt;
     hold += ((holding ? 1 : 0) - hold) * (holding ? 0.045 : 0.12) * dt;
-    dim += ((small ? reading : 0) - dim) * 0.15 * dt;
+    dim += (reading - dim) * Math.min(1, 0.3 * dt);
     const split = 2 + hold * 7;
     root.style.setProperty('--dx', `${(Math.cos(angle) * split).toFixed(2)}px`);
     root.style.setProperty('--dy', `${(Math.sin(angle) * split).toFixed(2)}px`);

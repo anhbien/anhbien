@@ -18,7 +18,7 @@ function Stop({ id, className, children }) {
 function Job({ id, company, role, period, summary, figure, details }) {
   return (
     <Stop id={id}>
-      <h2>{company}</h2>
+      <h2 tabIndex={-1}>{company}</h2>
       <p className="when">
         {role}. {period}
       </p>
@@ -51,7 +51,7 @@ export default function App() {
       </div>
       <main>
         <Stop id="anh" className="hero">
-          <h1 aria-label="Anh Bien">
+          <h1 tabIndex={-1} aria-label="Anh Bien">
             <Wordmark />
           </h1>
           <p>
@@ -65,8 +65,8 @@ export default function App() {
           <Job key={job.id} {...job} />
         ))}
         <Stop id="projects">
-          <h2>My own work</h2>
-          <dl>
+          <h2 tabIndex={-1}>My own work</h2>
+          <dl className="rows">
             {projects.map(({ name, url, text }) => (
               <div key={name}>
                 <dt>
@@ -78,7 +78,7 @@ export default function App() {
           </dl>
         </Stop>
         <Stop id="craft">
-          <h2>Skills and study</h2>
+          <h2 tabIndex={-1}>Skills and study</h2>
           <dl>
             {[...skills, ...education].map(({ name, text }) => (
               <div key={name}>
@@ -89,7 +89,7 @@ export default function App() {
           </dl>
         </Stop>
         <Stop id="hello">
-          <h2>Say hello</h2>
+          <h2 tabIndex={-1}>Say hello</h2>
           <div className="links">
             <a href="https://www.linkedin.com/in/anhbien">LinkedIn</a>
             <a href="https://github.com/anhbien">GitHub</a>

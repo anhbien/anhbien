@@ -1,8 +1,8 @@
-// `shape` is the figure drawn in the ring (see src/halo/shapes.js); `year` is its label on the dial.
+// `shape` is the figure drawn in the ring (see src/halo/shapes.js); `label` is its name on the dial.
 export const experience = [
   {
     id: 'docusign',
-    year: '2020',
+    label: 'Docusign',
     shape: 'signedPage',
     colors: [[0.4, 0.9, 0.85], [0.6, 0.5, 1]],
     company: 'Docusign',
@@ -22,7 +22,7 @@ export const experience = [
   },
   {
     id: 'bosch',
-    year: '2014',
+    label: 'Bosch',
     shape: 'portal',
     colors: [[1, 0.72, 0.32], [1, 0.36, 0.2]],
     company: 'Bosch USA',
@@ -33,7 +33,7 @@ export const experience = [
   },
   {
     id: 'gameloft',
-    year: '2010',
+    label: 'Gameloft',
     shape: 'creature',
     colors: [[1, 0.42, 0.62], [0.45, 0.95, 0.8]],
     company: 'Gameloft',
