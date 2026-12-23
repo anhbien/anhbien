@@ -1,5 +1,6 @@
 import { buildShapes } from './shapes.js';
 import { SKY_VERTEX, SKY_FRAGMENT, LIGHT_VERTEX, LIGHT_FRAGMENT } from './shaders.js';
+import { getMotion } from './motion.js';
 
 const TAU = Math.PI * 2;
 const AWAY = -9; // pointer position meaning "nobody is touching"
@@ -18,28 +19,38 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   const panels = sections.map((s) => s.firstElementChild);
   const headings = sections.map((s) => s.querySelector('h1,h2'));
   const step = TAU / stops.length;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const landscapePhone = matchMedia('(max-height: 500px) and (orientation: landscape)'); // as in styles.css
   const abort = new AbortController();
   const on = (target, type, fn) => target.addEventListener(type, fn, { signal: abort.signal });
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
   root.classList.toggle('no-webgl', !gl);
 
-  // ---------- layout: ring beside the text on wide screens, above it on phones
-  let W, H, cx, cy, R, small, activeAngle, dpr, top;
+  // ---------- layout: ring beside the text on wide screens and sideways phones, above it on upright phones
+  let W, H, cx, cy, R, small, short, activeAngle, dpr, top;
   let halfWidths = [];
   let quality = 1;
   function resize() {
     W = root.clientWidth;
     H = innerHeight;
-    small = W <= 760;
+    short = landscapePhone.matches;
+    small = !short && W <= 760;
     R = small ? Math.min(W * 0.26, H * 0.19) : Math.min(W * 0.205, H * 0.34);
     cx = small ? W / 2 : W * 0.7;
     cy = small ? 58 + R * 1.38 : H * 0.51;
+    if (short) {
+      // Every label fits the height, and the ring sits as far right as its labels and
+      // the resume link in the corner allow. Text gets the rest of the width.
+      R = Math.min((H / 2 - 34) / 1.2, W * 0.14);
+      const r = R * 1.2;
+      cx = W - Math.max(r * 0.9 + 81, r * 0.225 + 170);
+      cy = H / 2;
+      root.style.setProperty('--column', `${cx - r - 40 - 45 - 32}px`);
+    }
     activeAngle = small ? Math.PI / 2 : Math.PI;
     top = cy + R * 1.3 + 34; // where text rests on phones, just below the active label
     root.style.setProperty('--top', `${top}px`);
     measureLabels();
-    dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.5) * quality;
+    dpr = Math.min(devicePixelRatio || 1, small || short ? 2 : 1.5) * quality;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ring.setAttribute('cx', cx);
@@ -128,7 +139,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     aim = [clamp((e.clientX / W - 0.5) * 2, -1, 1), clamp((e.clientY / H - 0.5) * 2, -1, 1)];
   }
   function release() {
-    if (holding && hold > 0.3 && !calm) {
+    if (holding && hold > 0.3 && !getMotion().paused) {
       for (let i = 0; i < count; i++) {
         const a = Math.atan2(pos[i * 3 + 1], pos[i * 3]);
         const s = hold * (0.02 + Math.random() * 0.07);
@@ -156,13 +167,13 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     if (hold > 0.1) e.preventDefault();
   });
   on(window, 'deviceorientation', (e) => {
-    if (e.gamma === null || calm || !small) return;
+    if (e.gamma === null || getMotion().paused || !getMotion().tilt || !small) return;
     aim = [clamp(e.gamma / 28, -1, 1), clamp((e.beta - 45) / 28, -1, 1)];
     lastInput = performance.now();
   });
 
   // ---------- travel
-  const goTo = (i) => scrollTo({ top: sections[i].offsetTop, behavior: calm ? 'auto' : 'smooth' });
+  const goTo = (i) => scrollTo({ top: sections[i].offsetTop, behavior: getMotion().paused ? 'auto' : 'smooth' });
   labels.forEach((label, i) =>
     on(label, 'click', (e) => {
       e.preventDefault();
@@ -224,7 +235,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   // ---------- frame
   let current = -1;
   let last = 0;
-  let time = 0;
+  let time = 4;
   let angle = -0.6;
   let dim = 0;
   let slow = 0;
@@ -236,7 +247,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     labels.forEach((l, k) => (k === i ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
     if (current >= 0) {
       history.replaceState(null, '', i ? `#${stops[i].id}` : location.pathname);
-      if (!calm) {
+      if (!getMotion().paused) {
         for (let k = 0; k < count; k++) {
           const s = 0.03 + Math.random() * 0.04;
           vel[k * 2] -= pos[k * 3 + 1] * s;
@@ -250,12 +261,12 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   function placeText(at, reading) {
     labels.forEach((l, k) => {
       const a = activeAngle + (k - at) * step;
-      const r = R * 1.2 + (small ? 22 : 34);
+      const r = R * 1.2 + (small ? 22 : short ? 20 + 20 * Math.abs(Math.cos(a)) : 34);
       const edge = halfWidths[k] + 6;
       const x = clamp(cx + Math.cos(a) * r, edge, W - edge);
       l.style.transform = `translate(${x}px,${cy + Math.sin(a) * r}px) translate(-50%,-50%)`;
       // On wide screens the first label would sit on the wordmark, so it fades at home.
-      const shown = small ? 1 - reading : k ? 1 : clamp(Math.abs(at) * 2, 0, 1);
+      const shown = small ? 1 - reading : k || short ? 1 : clamp(Math.abs(at) * 2, 0, 1);
       l.style.opacity = shown;
       // Hidden, not just transparent, so focus never lands on a label nobody can see.
       l.style.visibility = shown > 0.1 ? '' : 'hidden';
@@ -267,7 +278,8 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   function moveParticles(dt) {
     const target = shapes[stops[current].shape];
     const damping = Math.pow(0.86, dt);
-    const pull = calm ? 0.2 : 0.018;
+    const { paused } = getMotion();
+    const pull = paused ? 0.2 : 0.018;
     for (let k = 0; k < count; k++) {
       const a = k * 2;
       const b = k * 3;
@@ -276,7 +288,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
       const z = pos[b + 2];
       let tx = target[a];
       let ty = target[a + 1];
-      if (!calm) {
+      if (!paused) {
         tx += Math.sin(time * 1.1 + y * 7 + z * 6) * 0.004;
         ty += Math.cos(time * 0.9 + x * 7 + z * 6) * 0.004;
       }
@@ -325,7 +337,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.disable(gl.BLEND);
     let u = use(sky);
-    gl.uniform1f(u.t, calm ? 4 : time);
+    gl.uniform1f(u.t, time);
     gl.uniform1f(u.hold, hold);
     gl.uniform1f(u.rot, -at * step);
     gl.bindBuffer(gl.ARRAY_BUFFER, skyBuffer);
@@ -347,7 +359,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     const elapsed = ms - last;
     const dt = clamp(elapsed / 16.67, 0.2, 2.5);
     last = ms;
-    time += dt / 60;
+    if (!getMotion().paused) time += dt / 60;
 
     const at = journey();
     const reading = covered();
@@ -364,7 +376,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     }
 
     const idle = ms - lastInput > 2500;
-    if (idle && !calm) aim = [Math.cos(time * 0.35), Math.sin(time * 0.35) * 0.8];
+    if (idle && !getMotion().paused) aim = [Math.cos(time * 0.35), Math.sin(time * 0.35) * 0.8];
     for (let k = 0; k < 2; k++) tilt[k] += (aim[k] - tilt[k]) * 0.06 * dt;
     const toward = idle || px === AWAY ? Math.atan2(tilt[1], tilt[0]) : Math.atan2(py, px);
     angle += wrap(toward - angle) * 0.07 * dt;
