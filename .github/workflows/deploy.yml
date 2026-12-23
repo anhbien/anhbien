@@ -1,0 +1,39 @@
+# Every push to main is built and deployed to https://anhnbien.com.
+# Pull requests are built too, but never deployed.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploys run one at a time, so an older commit can't finish after a newer one.
+concurrency:
+  group: deploy-${{ github.ref }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy to Cloudflare
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Check the live site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --output /dev/null https://anhnbien.com/

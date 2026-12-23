@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "anhnbien",
+  "account_id": "0419d54a0c77928695b2954c88e1f80d",
   "compatibility_date": "2026-12-17",
   // Static files only; there is no Worker script.
   "assets": {

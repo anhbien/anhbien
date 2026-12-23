@@ -11,6 +11,12 @@ through each stop while particles of light re-form into a new figure.
 - `npm run preview` builds and serves it locally the way Cloudflare will
 - `npm run deploy` builds and deploys to Cloudflare Workers (settings in `wrangler.jsonc`)
 
+## Deploys
+
+Every push to `main` deploys to https://anhnbien.com (`.github/workflows/deploy.yml`). Pull requests
+are only built. It needs one repository secret, `CLOUDFLARE_API_TOKEN`: a Cloudflare token made from
+the **Edit Cloudflare Workers** template.
+
 ## Change it
 
 - **Jobs:** `src/data/experience.js`
