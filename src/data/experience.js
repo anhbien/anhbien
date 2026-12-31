@@ -30,6 +30,13 @@ export const experience = [
     period: '2014 to 2019',
     summary: 'Built a web app for estimating projects, shaped by a design-thinking process.',
     figure: { value: '40%', label: 'less time for managers to estimate a project' },
+    details: [
+      'Designed and built the estimating app in Angular.',
+      'Moved the Bosch Developer Portal from Liferay to Angular within six months, working with designers and back-end engineers, and made it 30% faster.',
+      'Refactored the Bosch App Center, a React site, cutting unnecessary code by 20%.',
+      'Mentored two junior developers across three projects.',
+      'Ran user experience workshops and ideation sessions for more than 200 colleagues.',
+    ],
   },
   {
     id: 'gameloft',
@@ -41,5 +48,11 @@ export const experience = [
     period: '2010 to 2011',
     summary:
       'Where it started: tuning Java mobile games so they played smoothly across many different phones.',
+    figure: { value: '28', label: 'people on the multinational team behind an action role-playing game' },
+    details: [
+      'Helped develop the action role-playing game and ported it to many phones, using Java and Symbian OS.',
+      'Ported, tested, debugged and optimized games to run on phones with little storage.',
+      'Wrote tutorials for the Gameloft Knowledge Base on fixing problems with particular phones.',
+    ],
   },
 ];
