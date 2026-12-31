@@ -76,8 +76,10 @@ dd{margin:0;color:#d5e1df}
 .wheel dl{margin-top:16px;font-size:16px;line-height:1.4}
 .wheel dt{margin-top:10px}
 .wheel .rows dt{margin:0}
-/* keeps the top buttons readable while text slides beneath them */
-.wheel .bar::before{content:"";position:fixed;inset:0 0 auto;height:96px;z-index:-1;pointer-events:none;opacity:var(--under,0);background:linear-gradient(var(--void) 55%,#04141b00)}
+/* pills, so the buttons stay readable while text slides beneath them */
+.wheel .bar{gap:8px}
+.wheel .bar a{padding:0 18px;border-radius:22px;text-decoration:none}
+.wheel .bar a,.wheel .pause{background:#04141be6}
 .away>*{pointer-events:none}
 /* phones held sideways: text left, whole ring right (engine.js sets --column) */
 @media(max-height:500px) and (orientation:landscape){

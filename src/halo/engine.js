@@ -273,7 +273,8 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   }
 
   // Text longer than the space above the wheel fades out before reaching it.
-  function fadeAbove(panel, edge, box) {
+  function fadeAbove(panel, edge) {
+    const box = panel.getBoundingClientRect();
     const long = panel.lastElementChild.getBoundingClientRect().bottom > edge + 4;
     const y = edge - box.top;
     panel.style.maskImage = long ? `linear-gradient(#000 ${y - 12}px, #0000 ${y + 16}px)` : '';
@@ -323,21 +324,15 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     });
     // Beside the ring, text cross-fades. On phones it leaves upward with the scroll, and the
     // next text fades in already in place.
-    let under = 0; // how much text is sliding beneath the buttons at the top
     panels.forEach((p, k) => {
       let shown = clamp(1.15 - Math.abs(at - k) * 2.4, 0, 1);
       if (small) {
         shown = 1 - smooth(at < k ? 0.15 : 0.3, 0.5, Math.abs(at - k));
-        if (shown) {
-          const box = p.getBoundingClientRect();
-          under = shown * clamp((70 - box.top) / 24, 0, 1);
-          fadeAbove(p, cy - R * 1.2 - LABEL_ROOM, box);
-        }
+        if (shown) fadeAbove(p, cy - R * 1.2 - LABEL_ROOM);
       } else if (p.style.clipPath) p.style.maskImage = p.style.clipPath = '';
       p.style.opacity = shown;
       p.classList.toggle('away', shown < 0.1);
     });
-    root.style.setProperty('--under', under);
   }
 
   function moveParticles(dt) {
