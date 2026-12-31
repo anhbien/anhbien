@@ -62,16 +62,17 @@ dd{margin:0;color:#d5e1df}
  .hero p{margin-top:20px}
  .what{margin-top:14px}.fig{margin-top:16px}details{margin-top:10px}
 }
-/* Upright phones, once engine.js runs: text above, wheel below. Every section after the
-   first overlaps the one before by a screen (--h), so its text is already pinned in place,
-   unseen, when the wheel drops to reveal it. engine.js relies on these measurements. */
+/* Upright phones, once engine.js runs: text above (--room), half the wheel below. Every
+   section after the first overlaps the one before by a screen (--h), so its text is already
+   pinned in place when it fades in. engine.js relies on these measurements. */
 .wheel #sky{height:100lvh}
-.wheel section{--room:calc(var(--h)*.62);display:block;min-height:0;padding:72px 20px 0;scroll-margin-top:calc(var(--h)*-1)}
+.wheel section{display:block;min-height:0;padding:72px 20px 0;scroll-margin-top:calc(var(--h)*-1)}
 .wheel section+section{margin-top:calc(var(--room)*-1)}
 .wheel section+section::after{content:"";display:block;height:var(--h)}
 .wheel section:last-child{min-height:calc(var(--h) + 100lvh)}
 .wheel .in{position:sticky;top:72px;min-height:calc(var(--room) - 72px)}
 .wheel #stops a:focus-visible{opacity:1!important}
+.wheel .mark{width:min(76vw,34svh)}
 .wheel dl{margin-top:16px;font-size:16px;line-height:1.4}
 .wheel dt{margin-top:10px}
 .wheel .rows dt{margin:0}

@@ -32,8 +32,8 @@ the **Edit Cloudflare Workers** template.
 
 - `src/halo/engine.js` runs everything that moves. Scroll position decides the current stop;
   dragging the ring just scrolls the page.
-- On upright phones the wheel sits below the text, which pushes it down, and rises to fill the
-  screen between stops (`moveWheel` in `engine.js`, `.wheel` in `styles.css`).
+- On upright phones half the wheel sits at the bottom edge and turns as you scroll. It rises to show
+  in full only at the last stop (`moveWheel` in `engine.js`, `.wheel` in `styles.css`).
 - `src/halo/shaders.js` holds the WebGL sky, halo and particles.
 - `scripts/prerender.js` writes the page's text into the built HTML, and copies it to `404.html`
   so unknown addresses still open the site.

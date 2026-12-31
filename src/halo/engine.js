@@ -31,9 +31,10 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
 
   // ---------- layout: ring beside the text on wide screens and sideways phones, below it on upright phones
   let W, H, cx, cy, R, small, short, activeAngle, dpr;
-  let lift = 0; // upright phones: 0 with the wheel resting under the text, 1 with it filling the screen
+  const LABEL_ROOM = 44; // upright phones: space for the active label between text and wheel
   let halfWidths = [];
   let quality = 1;
+  const dockedR = () => Math.min(W * 0.34, H * 0.24);
   function resize() {
     W = root.clientWidth;
     H = innerHeight;
@@ -42,10 +43,11 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     root.classList.toggle('wheel', small);
     root.style.setProperty('--h', `${H}px`);
     if (small) {
-      // moveWheel() takes it from here, starting below the screen on the first visit.
+      // Half the wheel shows at the bottom edge; moveWheel() raises it at the last stop.
       cx = W / 2;
-      cy ??= H * 1.4;
-      R ??= W * 0.36;
+      cy ??= H;
+      R = dockedR();
+      root.style.setProperty('--room', `${H - R * 1.2 - LABEL_ROOM}px`);
     } else {
       R = Math.min(W * 0.205, H * 0.34);
       cx = W * 0.7;
@@ -188,8 +190,8 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
   });
 
   // ---------- travel
-  // On upright phones each section starts one screen early, so its text can wait in
-  // place, unseen, while the wheel passes (see .wheel in styles.css).
+  // On upright phones each section starts one screen early, so its text can fade
+  // in already in place (see .wheel in styles.css).
   const startOf = (i) => sections[i].offsetTop + (small && i ? H : 0);
   const endOf = (i) =>
     small && i < sections.length - 1 ? sections[i + 1].offsetTop : sections[i].offsetTop + sections[i].offsetHeight - H;
@@ -202,8 +204,8 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
       headings[i].focus({ preventScroll: true });
     }),
   );
-  // The angle under the pointer. The phone wheel moves as it turns, so there a sideways
-  // swipe counts instead: just over half the screen's width is one stop.
+  // The angle under the pointer. Only the top of the phone wheel shows, so there a
+  // sideways swipe counts instead: just over half the screen's width is one stop.
   const dragPosition = (e) => {
     if (small) return (e.clientX / (W * 0.55)) * step;
     const [x, y] = local(e);
@@ -250,23 +252,33 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     return at;
   }
 
-  // Upright phones: the wheel rests under the current text, which pushes it down when long.
-  // Between stops it rises and swells to fill the screen.
-  const LABEL_ROOM = 58; // space for the active label between text and wheel
+  // Upright phones: the wheel stays half below the bottom edge and only turns. On the way
+  // to the last stop it rises until all of it shows, shrinking if the text leaves less room.
   const textBottom = (i) => panels[i].lastElementChild.getBoundingClientRect().bottom;
   function moveWheel(at, dt) {
-    lift = smooth(0.3, 1, Math.abs(at - current) * 2);
-    const restR = Math.min(W * 0.36, H * 0.24);
-    const stageR = Math.min(W * 0.5, H * 0.32);
-    const targetR = restR + (stageR - restR) * lift;
-    const under = Math.min(textBottom(current), H) + LABEL_ROOM + targetR * 1.2;
-    const rest = Math.max(under, H - 24 - targetR * 1.2);
-    let targetY = rest + (H * 0.5 - rest) * lift;
-    if (at > current) targetY = Math.max(targetY, under); // never catch up with text on its way out
+    const end = stops.length - 1;
+    const rise = smooth(end - 0.6, end, at);
+    const bottom = innerHeight; // follows the phone's toolbar, unlike H
+    let targetR = dockedR();
+    let targetY = bottom;
+    if (rise > 0) {
+      const fullR = Math.min(targetR, (bottom - 16 - textBottom(end) - LABEL_ROOM) / 2.4);
+      targetR += (Math.max(fullR, W * 0.2) - targetR) * rise;
+      targetY -= (16 + targetR * 1.2) * rise;
+    }
     const ease = getMotion().paused ? 1 : Math.min(1, 0.3 * dt);
     R += (targetR - R) * ease;
     cy += (targetY - cy) * ease;
     placeRing();
+  }
+
+  // Text longer than the space above the wheel fades out before reaching it.
+  function fadeAbove(panel, edge, box) {
+    const long = panel.lastElementChild.getBoundingClientRect().bottom > edge + 4;
+    const y = edge - box.top;
+    panel.style.maskImage = long ? `linear-gradient(#000 ${y - 12}px, #0000 ${y + 16}px)` : '';
+    // Clipped as well, so hidden links can't be tapped through the wheel.
+    panel.style.clipPath = long ? `inset(-8px -20px ${box.bottom - edge - 16}px)` : '';
   }
 
   // ---------- frame
@@ -310,17 +322,18 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
       l.style.pointerEvents = shown > 0.1 ? '' : 'none';
     });
     // Beside the ring, text cross-fades. On phones it leaves upward with the scroll, and the
-    // next text appears once the wheel has dropped clear of it.
-    const wheelTop = cy - R * 1.2 - LABEL_ROOM;
+    // next text fades in already in place.
     let under = 0; // how much text is sliding beneath the buttons at the top
     panels.forEach((p, k) => {
       let shown = clamp(1.15 - Math.abs(at - k) * 2.4, 0, 1);
       if (small) {
-        if (k !== current) shown = 0;
-        else if (at >= k) shown = 1 - smooth(0.3, 0.5, at - k);
-        else shown = clamp(1 + (wheelTop - Math.min(textBottom(k), H)) / 70, 0, 1);
-        if (shown) under = shown * clamp((70 - p.getBoundingClientRect().top) / 24, 0, 1);
-      }
+        shown = 1 - smooth(at < k ? 0.15 : 0.3, 0.5, Math.abs(at - k));
+        if (shown) {
+          const box = p.getBoundingClientRect();
+          under = shown * clamp((70 - box.top) / 24, 0, 1);
+          fadeAbove(p, cy - R * 1.2 - LABEL_ROOM, box);
+        }
+      } else if (p.style.clipPath) p.style.maskImage = p.style.clipPath = '';
       p.style.opacity = shown;
       p.classList.toggle('away', shown < 0.1);
     });
@@ -390,7 +403,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     let u = use(sky);
     gl.uniform1f(u.t, time);
     gl.uniform1f(u.hold, hold);
-    gl.uniform1f(u.wash, small ? 0.3 + 0.35 * lift : 0);
+    gl.uniform1f(u.wash, small ? 0.35 : 0);
     gl.uniform1f(u.rot, -at * step);
     gl.bindBuffer(gl.ARRAY_BUFFER, skyBuffer);
     attribute(sky.p, 'p', 2);
@@ -399,7 +412,7 @@ export function startHalo({ canvas, dial, labels, sections, stops }) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     u = use(light);
-    gl.uniform1f(u.ds, dpr * (small ? 1.05 + 0.2 * lift : 1.1));
+    gl.uniform1f(u.ds, dpr * 1.1);
     gl.bindBuffer(gl.ARRAY_BUFFER, lightBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
     attribute(light.p, 'x', 3);
