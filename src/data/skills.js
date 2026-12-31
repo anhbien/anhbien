@@ -6,7 +6,7 @@ export const skills = [
 ];
 
 export const education = [
-  { name: 'M.S. Human-Computer Interaction', text: 'DePaul University, 2023' },
+  { name: 'M.S. Human-Computer Interaction', text: 'DePaul University, 2022' },
   { name: 'M.S. Business Information Technology', text: 'DePaul University, 2014' },
-  { name: 'B.S. Computer Science', text: 'University of Science, Ho Chi Minh City, 2012' },
+  { name: 'B.S. Information Technology', text: 'University of Science, Ho Chi Minh City, 2011' },
 ];
