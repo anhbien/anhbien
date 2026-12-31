@@ -2,7 +2,7 @@
 export const SKY_VERTEX ='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
 export const SKY_FRAGMENT =`precision highp float;
-uniform vec2 res,c,ptr;uniform float R,t,ang,hold,rot,dim;uniform vec3 A,B;
+uniform vec2 res,c,ptr;uniform float R,t,ang,hold,rot,wash;uniform vec3 A,B;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -12,6 +12,8 @@ void main(){
  float cloud=fb(q*1.3+vec2(t*.02,-t*.013)),c2=fb(q*2.4-cloud*1.6+3.);
  vec3 col=mix(vec3(.012,.055,.078),vec3(.03,.25,.31),smoothstep(.3,.85,cloud));
  col+=vec3(.05,.42,.40)*pow(c2,3.)*.75;
+ // phones: each stop tints its own sky
+ col+=mix(A,B,smoothstep(.25,.7,c2))*cloud*cloud*wash;
  vec2 sg=p*16.+ptr*.3,si=floor(sg);float s=h(si);
  col+=step(.93,s)*smoothstep(.09,.0,length(fract(sg)-.5-.3*(vec2(h(si+3.),h(si+9.))-.5)))*(.5+.5*sin(t*1.3+s*80.))*.9;
  // city-light bokeh drifting past the window
@@ -37,13 +39,12 @@ void main(){
  vec3 spec=.5+.5*cos(6.2831853*((r-1.)*.85+vec3(0.,.30,.62)));
  col+=spec*ray*fall*w*(1.5+hold*1.5);
  col+=mix(A,B,.5)*exp(-length(p-vec2(cos(ang),sin(ang)))*3.4)*.6;
- col*=mix(1.,.2,dim);
  col=1.-exp(-col*1.35);col+=(h(gl_FragCoord.xy+fract(t))-.5)*.025;
  gl_FragColor=vec4(col,1.);}`;
 
-export const LIGHT_VERTEX =`attribute vec3 x;uniform vec2 res,c,ptr;uniform float R,ds,dim,ang;uniform vec3 A,B;varying vec3 k;
+export const LIGHT_VERTEX =`attribute vec3 x;uniform vec2 res,c,ptr;uniform float R,ds,ang;uniform vec3 A,B;varying vec3 k;
 void main(){vec2 p=x.xy+ptr*(x.z-.5)*.05;vec2 px=(c+p*R)/res*2.-1.;gl_Position=vec4(px.x,-px.y,0.,1.);
 gl_PointSize=ds*(1.3+x.z*x.z*1.7);float l=.5+.5*dot(p,vec2(cos(ang),sin(ang)));
-k=(mix(A,B,clamp(.5+p.y*.55-p.x*.35,0.,1.))*(.75+.5*l))*(.42+.48*x.z)*(1.-dim*.85);}`;
+k=(mix(A,B,clamp(.5+p.y*.55-p.x*.35,0.,1.))*(.75+.5*l))*(.42+.48*x.z);}`;
 
 export const LIGHT_FRAGMENT ='precision mediump float;varying vec3 k;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(k*smoothstep(.5,.1,d),1.);}';

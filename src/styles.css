@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--void:#04141b;--bone:#f3f0e6;--mist:#a9c4c6;--amber:#ffb65c;--aqua:#6fe0d2;--dx:3px;--dy:1px;--top:400px}
+:root{color-scheme:dark;--void:#04141b;--bone:#f3f0e6;--mist:#a9c4c6;--amber:#ffb65c;--aqua:#6fe0d2;--dx:3px;--dy:1px}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--void)}
 body{margin:0;color:var(--bone);font:400 17px/1.55 "Hanken Grotesk Variable",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -56,12 +56,28 @@ dd{margin:0;color:#d5e1df}
 .links{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:24px}
 .links a{font:400 clamp(18px,1.9vw,26px)/1.3 "Krona One",sans-serif;min-height:48px;display:flex;align-items:center}
 @media(max-width:760px) and (min-height:500.02px),(max-width:760px) and (orientation:portrait){
- section{align-items:flex-start;padding:var(--top) 20px 48px}
+ section{align-items:flex-start;padding:72px 20px 48px}
  .in,.hero .in{width:100%}
  .mark{width:min(76vw,38svh)}
  .hero p{margin-top:20px}
  .what{margin-top:14px}.fig{margin-top:16px}details{margin-top:10px}
 }
+/* Upright phones, once engine.js runs: text above, wheel below. Every section after the
+   first overlaps the one before by a screen (--h), so its text is already pinned in place,
+   unseen, when the wheel drops to reveal it. engine.js relies on these measurements. */
+.wheel #sky{height:100lvh}
+.wheel section{--room:calc(var(--h)*.62);display:block;min-height:0;padding:72px 20px 0;scroll-margin-top:calc(var(--h)*-1)}
+.wheel section+section{margin-top:calc(var(--room)*-1)}
+.wheel section+section::after{content:"";display:block;height:var(--h)}
+.wheel section:last-child{min-height:calc(var(--h) + 100lvh)}
+.wheel .in{position:sticky;top:72px;min-height:calc(var(--room) - 72px)}
+.wheel #stops a:focus-visible{opacity:1!important}
+.wheel dl{margin-top:16px;font-size:16px;line-height:1.4}
+.wheel dt{margin-top:10px}
+.wheel .rows dt{margin:0}
+/* keeps the top buttons readable while text slides beneath them */
+.wheel .bar::before{content:"";position:fixed;inset:0 0 auto;height:96px;z-index:-1;pointer-events:none;opacity:var(--under,0);background:linear-gradient(var(--void) 55%,#04141b00)}
+.away>*{pointer-events:none}
 /* phones held sideways: text left, whole ring right (engine.js sets --column) */
 @media(max-height:500px) and (orientation:landscape){
  section{padding:24px 20px}
